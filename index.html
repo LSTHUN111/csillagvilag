@@ -282,6 +282,7 @@
 </section>
 
 <section id="esemenyek">
+<div id="moonPhaseWidget" style="display:inline-flex; align-items:center; justify-content:center; gap:10px; background:rgba(15, 23, 42, 0.85); border:1px solid rgba(56, 189, 248, 0.45); border-radius:30px; padding:8px 20px; margin:0 auto 2rem auto; color:#e2e8f0; font-size:0.95rem; box-shadow:0 4px 15px rgba(0,0,0,0.4);"></div>
     <h2 data-hu="Csillagászati eseménynaptár (2026–2027)" data-en="Astronomical Event Calendar (2026–2027)">Csillagászati eseménynaptár (2026–2027)</h2>
     <div class="cards-grid">
 
@@ -851,6 +852,69 @@ var lbZoomed = false, lbDragging = false, lbMoved = false;
                 if (lb && !lb.classList.contains("active")) resetLbZoom();
             };
         }
+    })();
+function updateMoonPhaseWidget() {
+        var el = document.getElementById("moonPhaseWidget");
+        if (!el) return;
+
+        var now = new Date();
+        var synodicMonth = 29.53058867;
+        // Ismert újhold referencia: 2000. január 6. 18:14 UTC
+        var knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+        var daysSinceNew = (now.getTime() - knownNewMoon) / 86400000;
+        var phase = ((daysSinceNew % synodicMonth) + synodicMonth) % synodicMonth;
+        var fraction = phase / synodicMonth;
+
+        // Megvilágítottság százalékban (0% - 100%)
+        var illumination = Math.round(((1 - Math.cos(2 * Math.PI * fraction)) / 2) * 100);
+
+        var icon = "🌑", nameHu = "Újhold", nameEn = "New Moon";
+        if (fraction < 0.03 || fraction >= 0.97) {
+            icon = "🌑"; nameHu = "Újhold"; nameEn = "New Moon";
+        } else if (fraction < 0.22) {
+            icon = "🌒"; nameHu = "Növekvő holdsarló"; nameEn = "Waxing Crescent";
+        } else if (fraction < 0.28) {
+            icon = "🌓"; nameHu = "Első negyed"; nameEn = "First Quarter";
+        } else if (fraction < 0.47) {
+            icon = "🌔"; nameHu = "Növekvő hold"; nameEn = "Waxing Gibbous";
+        } else if (fraction < 0.53) {
+            icon = "🌕"; nameHu = "Telihold"; nameEn = "Full Moon";
+        } else if (fraction < 0.72) {
+            icon = "🌖"; nameHu = "Fogyó hold"; nameEn = "Waning Gibbous";
+        } else if (fraction < 0.78) {
+            icon = "🌗"; nameHu = "Utolsó negyed"; nameEn = "Last Quarter";
+        } else {
+            icon = "🌘"; nameHu = "Fogyó holdsarló"; nameEn = "Waning Crescent";
+        }
+
+        var lang = (typeof currentLang !== "undefined") ? currentLang : "hu";
+        var label = (lang === "hu")
+            ? "Aktuális holdfázis: <strong>" + nameHu + "</strong> (" + illumination + "%)"
+            : "Current Moon Phase: <strong>" + nameEn + "</strong> (" + illumination + "%)";
+
+        el.innerHTML = '<span style="font-size:1.35rem; line-height:1;">' + icon + '</span><span>' + label + '</span>';
+    }
+
+    updateMoonPhaseWidget();
+
+    // Automatikus frissítés nyelvváltáskor is
+    (function hookLangMoon() {
+        var origSetLang = window.setLanguage || window.toggleLanguage || window.switchLanguage;
+        if (typeof origSetLang === "function") {
+            if (window.setLanguage) {
+                var s1 = window.setLanguage;
+                window.setLanguage = function(l) { s1(l); updateMoonPhaseWidget(); };
+            }
+            if (window.toggleLanguage) {
+                var s2 = window.toggleLanguage;
+                window.toggleLanguage = function() { s2(); updateMoonPhaseWidget(); };
+            }
+        }
+        document.addEventListener("click", function(e) {
+            if (e.target && (e.target.classList.contains("lang-btn") || e.target.id === "langToggle")) {
+                setTimeout(updateMoonPhaseWidget, 50);
+            }
+        });
     })();
 
 </script>
