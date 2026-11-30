@@ -150,7 +150,7 @@
                 <li><a href="#erdekessegek" data-hu="Érdekességek" data-en="Curiosities">Érdekességek</a></li>
                 <li><a href="#rejtelyek" class="mystery-glow" data-hu="Kozmikus Rejtélyek" data-en="Cosmic Mysteries">Kozmikus Rejtélyek</a></li>
                 <li><a href="#magamrol" data-hu="Magamról" data-en="About Me">Magamról</a></li>
-                <li><a href="https://facebook.com" target="_blank" class="social-link">Facebook</a></li>
+                <li><a href="https://www.facebook.com/lajos.teleki" target="_blank" class="social-link">Facebook</a></li>
                 <li><button class="lang-btn" id="soundToggle" onclick="toggleSpaceAudio()" data-hu="Hang: KI" data-en="Sound: OFF">Hang: KI</button></li>
                 <li><button class="lang-btn" id="langToggle" onclick="toggleLanguage()">EN</button></li>
             </ul>
@@ -430,7 +430,7 @@
            Nyugdíjasként szűkösebbek az anyagi lehetőségeim, ezért igyekszem mindenhol észszerűen takarékoskodni, ahol csak lehet. Az égbolt tüneményei iránti rajongásom azonban mindig arra inspirál, hogy kreatív megoldásokkal, alacsony költségvetésből is egyre szebb képeket és videókat készítsek a saját és mások örömére. Remélem, hogy a felvételeim neked is átadják a csillagos égbolt csendes varázsát!
         </p>
 
-        <a href="https://facebook.com" target="_blank" class="social-link" data-hu="Kövess Facebookon" data-en="Follow on Facebook">Kövess Facebookon</a>
+        <a href="https://www.facebook.com/lajos.teleki" target="_blank" class="social-link" data-hu="Kövess Facebookon" data-en="Follow on Facebook">Kövess Facebookon</a>
     </div>
 </section>
 
@@ -665,6 +665,19 @@
         { id: "pEyXdOupoHo", titleHu: "A Hold közelről – 10× és 3× nagyítás | Apollo 11 rádióforgalmazás", titleEn: "The Moon Up Close – 10× & 3× Magnification | Apollo 11 Radio Audio", descHu: "Kráterek és holdfelszíni részletek 3×-os és 10×-es nagyításban, az eredeti Apollo 11 rádióforgalmazásával.", descEn: "Craters and lunar surface details at 3× and 10× magnification with original Apollo 11 radio audio." },
 { id: "_j39jUwt8nk", titleHu: "Utazás a Hold felett – A Tycho-kráter és sugársávjai (Nagy nagyítású felvétel)", titleEn: "Drifting Over the Moon – Tycho Crater and Its Ray System (High-Magnification Footage)", descHu: "Nagy nagyítású távcsöves pásztázás a Hold felszíne felett, középpontban a látványos sugársáv-rendszerrel övezett Tycho-kráterrel és a holdtengerek vidékével – nyugodt, meditatív kísérettel.", descEn: "High-magnification telescopic pan across the lunar surface, highlighting the prominent rayed Tycho crater and the lunar maria, accompanied by a peaceful meditation narration." },
     ];
+   function loadYouTubePlayer(wrapper, videoId, title) {
+        var iframe = document.createElement("iframe");
+        iframe.src = "https://www.youtube-nocookie.com/embed/" + videoId + "?autoplay=1&rel=0&playsinline=1";
+        iframe.title = title;
+        iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+        iframe.setAttribute("allowfullscreen", "");
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.border = "0";
+        wrapper.innerHTML = "";
+        wrapper.appendChild(iframe);
+    }
+
     function renderVideos() {
         var vGrid = document.getElementById("videoGrid");
         if (!vGrid) return;
@@ -674,12 +687,23 @@
             var title = (currentLang === "hu") ? v.titleHu : v.titleEn;
             var desc = (currentLang === "hu") ? v.descHu : v.descEn;
             var btnText = (currentLang === "hu") ? "Megtekintés a YouTube-on &#8599;" : "Watch on YouTube &#8599;";
+            var playAria = (currentLang === "hu") ? "Videó lejátszása: " + title : "Play video: " + title;
             var card = document.createElement("div");
             card.className = "info-card";
-            card.innerHTML = '<div class="video-wrapper"><iframe src="' + ytDomain + '/embed/' + v.id + '" title="' + title + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' +
+            card.innerHTML = '<div class="video-wrapper" style="cursor: pointer; background: #000; overflow: hidden;" role="button" tabindex="0" aria-label="' + playAria + '">' +
+                                 '<img src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt="' + title + '" loading="lazy" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.88; transition: opacity 0.25s, transform 0.25s;">' +
+                                 '<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 64px; height: 44px; background: rgba(255, 0, 0, 0.9); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(0,0,0,0.6);">' +
+                                     '<span style="display: block; width: 0; height: 0; border-style: solid; border-width: 10px 0 10px 18px; border-color: transparent transparent transparent #ffffff; margin-left: 4px;"></span>' +
+                                 '</div>' +
+                             '</div>' +
                              '<h3>' + title + '</h3>' +
                              '<p style="margin-bottom: 1rem;">' + desc + '</p>' +
                              '<a href="' + ytDomain + '/watch?v=' + v.id + '" target="_blank" class="social-link" style="background: rgba(255, 0, 0, 0.2); border-color: rgba(255, 0, 0, 0.6);">' + btnText + '</a>';
+
+            var wrapper = card.querySelector(".video-wrapper");
+            wrapper.addEventListener("click", function() {
+                loadYouTubePlayer(wrapper, v.id, title);
+            });
             vGrid.appendChild(card);
         });
     }
