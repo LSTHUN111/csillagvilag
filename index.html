@@ -10,7 +10,47 @@
     <meta property="og:url" content="https://www.csillagvilag.com/" />
     <meta property="og:type" content="website" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔭</text></svg>">
-
+.lightbox-zoom-btn {
+        position: absolute;
+        top: 15px;
+        right: 65px;
+        background: rgba(15, 23, 42, 0.85);
+        color: #fff;
+        border: 1px solid rgba(56, 189, 248, 0.6);
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 20;
+        transition: all 0.2s ease;
+    }
+    .lightbox-zoom-btn:hover, .lightbox-zoom-btn.active {
+        background: #38bdf8;
+        color: #090d16;
+    }
+    .lb-img-wrap {
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        max-height: 72vh;
+        width: 100%;
+        border-radius: 8px;
+    }
+    #lbImg {
+        cursor: zoom-in;
+        transition: transform 0.25s ease;
+        transform-origin: center center;
+        user-select: none;
+        -webkit-user-drag: none;
+    }
+    #lbImg.zoomed {
+        cursor: grab;
+    }
+    #lbImg.zoomed:active {
+        cursor: grabbing;
+    }
     <style>
         :root { --bg-dark: #03050a; --bg-glass: rgba(15, 23, 42, 0.65); --text-main: #f1f5f9; --text-muted: #94a3b8; --accent: #00f0ff; --accent-purple: #8b5cf6; --border: rgba(56, 189, 248, 0.22); }
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -437,158 +477,10 @@
 
 <footer><p>&copy; 2026 csillagvilag.com – Teleki Lajos</p></footer>
 
-<style>
-    .lightbox-zoom-btn {
-        position: absolute;
-        top: 16px;
-        right: 65px;
-        background: rgba(15, 23, 42, 0.9);
-        color: #fff;
-        border: 1px solid #38bdf8;
-        border-radius: 20px;
-        padding: 6px 14px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        cursor: pointer;
-        z-index: 30;
-        transition: all 0.2s ease;
-    }
-    .lightbox-zoom-btn:hover, .lightbox-zoom-btn.active {
-        background: #38bdf8;
-        color: #090d16;
-    }
-    .lb-img-wrap {
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        max-height: 72vh;
-        width: 100%;
-        border-radius: 8px;
-    }
-    #lbImg {
-        cursor: zoom-in;
-        transition: transform 0.25s ease;
-        transform-origin: center center;
-        user-select: none;
-        -webkit-user-drag: none;
-    }
-    #lbImg.zoomed {
-        cursor: grab;
-    }
-    #lbImg.zoomed:active {
-        cursor: grabbing;
-    }
-</style>
-
 <div class="lightbox" id="lightbox" onclick="closeLightbox(event)"><div class="lightbox-content"><button class="lightbox-close" onclick="closeLightbox(event, true)">&times;</button><button class="lightbox-zoom-btn" id="lbZoomBtn" onclick="toggleLbZoom(event)" title="Nagyítás / Zoom">🔍 2×</button><button class="lb-nav lb-prev" onclick="changePhoto(-1)">&#10094;</button><button class="lb-nav lb-next" onclick="changePhoto(1)">&#10095;</button><div class="lb-img-wrap" id="lbImgWrap"><img id="lbImg" src="" alt=""></div><div class="lightbox-details"><div class="photo-cat" id="lbCat"></div><h3 id="lbTitle" style="color:#fff"></h3><p id="lbDesc"></p><p class="photo-meta" id="lbMeta"></p></div></div></div>
 
 <script>
-    var lbZoomed = false, lbDragging = false, lbMoved = false;
-    var lbStartX = 0, lbStartY = 0, lbPanX = 0, lbPanY = 0;
-
-    function updateLbTransform(smooth) {
-        var img = document.getElementById("lbImg");
-        var btn = document.getElementById("lbZoomBtn");
-        if (!img) return;
-        img.style.transition = smooth ? "transform 0.25s ease" : "none";
-        if (lbZoomed) {
-            img.classList.add("zoomed");
-            img.style.transform = "translate(" + lbPanX + "px, " + lbPanY + "px) scale(2.2)";
-            if (btn) { btn.classList.add("active"); btn.textContent = "🔍 1×"; }
-        } else {
-            lbPanX = 0; lbPanY = 0;
-            img.classList.remove("zoomed");
-            img.style.transform = "translate(0px, 0px) scale(1)";
-            if (btn) { btn.classList.remove("active"); btn.textContent = "🔍 2×"; }
-        }
-    }
-
-    function resetLbZoom() {
-        lbZoomed = false;
-        lbDragging = false;
-        updateLbTransform(false);
-    }
-
-    function toggleLbZoom(e) {
-        if (e) e.stopPropagation();
-        lbZoomed = !lbZoomed;
-        if (!lbZoomed) { lbPanX = 0; lbPanY = 0; }
-        updateLbTransform(true);
-    }
-
-    (function initLbZoomControls() {
-        var img = document.getElementById("lbImg");
-        if (!img) return;
-
-        img.addEventListener("click", function(e) {
-            e.stopPropagation();
-            if (lbMoved) { lbMoved = false; return; }
-            toggleLbZoom(e);
-        });
-
-        img.addEventListener("mousedown", function(e) {
-            if (!lbZoomed) return;
-            e.preventDefault();
-            lbDragging = true;
-            lbMoved = false;
-            lbStartX = e.clientX - lbPanX;
-            lbStartY = e.clientY - lbPanY;
-        });
-
-        window.addEventListener("mousemove", function(e) {
-            if (!lbDragging || !lbZoomed) return;
-            lbMoved = true;
-            lbPanX = e.clientX - lbStartX;
-            lbPanY = e.clientY - lbStartY;
-            updateLbTransform(false);
-        });
-
-        window.addEventListener("mouseup", function() {
-            lbDragging = false;
-        });
-
-        img.addEventListener("touchstart", function(e) {
-            if (!lbZoomed || e.touches.length !== 1) return;
-            lbDragging = true;
-            lbMoved = false;
-            lbStartX = e.touches[0].clientX - lbPanX;
-            lbStartY = e.touches[0].clientY - lbPanY;
-        }, { passive: true });
-
-        img.addEventListener("touchmove", function(e) {
-            if (!lbDragging || !lbZoomed || e.touches.length !== 1) return;
-            e.preventDefault();
-            lbMoved = true;
-            lbPanX = e.touches[0].clientX - lbStartX;
-            lbPanY = e.touches[0].clientY - lbStartY;
-            updateLbTransform(false);
-        }, { passive: false });
-
-        img.addEventListener("touchend", function() {
-            lbDragging = false;
-        });
-
-        window.addEventListener("load", function() {
-            var origChange = window.changePhoto;
-            if (typeof origChange === "function") {
-                window.changePhoto = function(dir) {
-                    resetLbZoom();
-                    origChange(dir);
-                };
-            }
-            var origClose = window.closeLightbox;
-            if (typeof origClose === "function") {
-                window.closeLightbox = function(e, force) {
-                    if (lbZoomed && !force && e && e.target && e.target.id === "lbImg") return;
-                    origClose(e, force);
-                    var lb = document.getElementById("lightbox");
-                    if (lb && !lb.classList.contains("active")) resetLbZoom();
-                };
-            }
-        });
-    })();
-</script>
+    var currentLang = "hu", activeMain = "all", activeSub = "all", currentFiltered = [], currentLbIndex = 0;
 
     var photos = [
        
@@ -857,6 +749,109 @@
         });
     }
     renderVideos();
+
+var lbZoomed = false, lbDragging = false, lbMoved = false;
+    var lbStartX = 0, lbStartY = 0, lbPanX = 0, lbPanY = 0;
+
+    function updateLbTransform(smooth) {
+        var img = document.getElementById("lbImg");
+        var btn = document.getElementById("lbZoomBtn");
+        if (!img) return;
+        img.style.transition = smooth ? "transform 0.25s ease" : "none";
+        if (lbZoomed) {
+            img.classList.add("zoomed");
+            img.style.transform = "translate(" + lbPanX + "px, " + lbPanY + "px) scale(2.2)";
+            if (btn) { btn.classList.add("active"); btn.textContent = "🔍 1×"; }
+        } else {
+            lbPanX = 0; lbPanY = 0;
+            img.classList.remove("zoomed");
+            img.style.transform = "translate(0px, 0px) scale(1)";
+            if (btn) { btn.classList.remove("active"); btn.textContent = "🔍 2×"; }
+        }
+    }
+
+    function resetLbZoom() {
+        lbZoomed = false;
+        lbDragging = false;
+        updateLbTransform(false);
+    }
+
+    function toggleLbZoom(e) {
+        if (e) e.stopPropagation();
+        lbZoomed = !lbZoomed;
+        if (!lbZoomed) { lbPanX = 0; lbPanY = 0; }
+        updateLbTransform(true);
+    }
+
+    (function initLbZoomControls() {
+        var img = document.getElementById("lbImg");
+        if (!img) return;
+
+        img.addEventListener("click", function(e) {
+            e.stopPropagation();
+            if (lbMoved) { lbMoved = false; return; }
+            toggleLbZoom(e);
+        });
+
+        img.addEventListener("mousedown", function(e) {
+            if (!lbZoomed) return;
+            e.preventDefault();
+            lbDragging = true;
+            lbMoved = false;
+            lbStartX = e.clientX - lbPanX;
+            lbStartY = e.clientY - lbPanY;
+        });
+
+        window.addEventListener("mousemove", function(e) {
+            if (!lbDragging || !lbZoomed) return;
+            lbMoved = true;
+            lbPanX = e.clientX - lbStartX;
+            lbPanY = e.clientY - lbStartY;
+            updateLbTransform(false);
+        });
+
+        window.addEventListener("mouseup", function() {
+            lbDragging = false;
+        });
+
+        img.addEventListener("touchstart", function(e) {
+            if (!lbZoomed || e.touches.length !== 1) return;
+            lbDragging = true;
+            lbMoved = false;
+            lbStartX = e.touches[0].clientX - lbPanX;
+            lbStartY = e.touches[0].clientY - lbPanY;
+        }, { passive: true });
+
+        img.addEventListener("touchmove", function(e) {
+            if (!lbDragging || !lbZoomed || e.touches.length !== 1) return;
+            e.preventDefault();
+            lbMoved = true;
+            lbPanX = e.touches[0].clientX - lbStartX;
+            lbPanY = e.touches[0].clientY - lbStartY;
+            updateLbTransform(false);
+        }, { passive: false });
+
+        img.addEventListener("touchend", function() {
+            lbDragging = false;
+        });
+
+        var origChange = window.changePhoto;
+        if (typeof origChange === "function") {
+            window.changePhoto = function(dir) {
+                resetLbZoom();
+                origChange(dir);
+            };
+        }
+        var origClose = window.closeLightbox;
+        if (typeof origClose === "function") {
+            window.closeLightbox = function(e, force) {
+                if (lbZoomed && !force && e && e.target && e.target.id === "lbImg") return;
+                origClose(e, force);
+                var lb = document.getElementById("lightbox");
+                if (lb && !lb.classList.contains("active")) resetLbZoom();
+            };
+        }
+    })();
 
 </script>
 </body>
