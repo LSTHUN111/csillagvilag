@@ -437,19 +437,20 @@
 
 <footer><p>&copy; 2026 csillagvilag.com – Teleki Lajos</p></footer>
 
-.lightbox-zoom-btn {
+<style>
+    .lightbox-zoom-btn {
         position: absolute;
-        top: 15px;
+        top: 16px;
         right: 65px;
-        background: rgba(15, 23, 42, 0.85);
+        background: rgba(15, 23, 42, 0.9);
         color: #fff;
-        border: 1px solid rgba(56, 189, 248, 0.6);
+        border: 1px solid #38bdf8;
         border-radius: 20px;
         padding: 6px 14px;
         font-size: 0.9rem;
         font-weight: 600;
         cursor: pointer;
-        z-index: 20;
+        z-index: 30;
         transition: all 0.2s ease;
     }
     .lightbox-zoom-btn:hover, .lightbox-zoom-btn.active {
@@ -478,8 +479,12 @@
     #lbImg.zoomed:active {
         cursor: grabbing;
     }
-<div class="lightbox" id="lightbox" onclick="closeLightbox(event)"><div class="lightbox-content"><button class="lightbox-close" onclick="closeLightbox(event, true)">&times;</button><button class="lightbox-zoom-btn" id="lbZoomBtn" onclick="toggleLbZoom(event)" title="Nagyítás / Zoom" style="position:absolute; top:16px; right:65px; background:rgba(15,23,42,0.9); color:#fff; border:1px solid #38bdf8; border-radius:20px; padding:6px 14px; font-size:0.9rem; font-weight:600; cursor:pointer; z-index:30;">🔍 2×</button><button class="lb-nav lb-prev" onclick="changePhoto(-1)">&#10094;</button><button class="lb-nav lb-next" onclick="changePhoto(1)">&#10095;</button><div class="lb-img-wrap" id="lbImgWrap" style="overflow:hidden; display:flex; align-items:center; justify-content:center; max-height:72vh; width:100%; border-radius:8px;"><img id="lbImg" src="" alt="" style="cursor:zoom-in; transform-origin:center center; user-select:none;"></div><div class="lightbox-details"><div class="photo-cat" id="lbCat"></div><h3 id="lbTitle" style="color:#fff"></h3><p id="lbDesc"></p><p class="photo-meta" id="lbMeta"></p></div></div></div>
-var lbZoomed = false, lbDragging = false, lbMoved = false;
+</style>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)"><div class="lightbox-content"><button class="lightbox-close" onclick="closeLightbox(event, true)">&times;</button><button class="lightbox-zoom-btn" id="lbZoomBtn" onclick="toggleLbZoom(event)" title="Nagyítás / Zoom">🔍 2×</button><button class="lb-nav lb-prev" onclick="changePhoto(-1)">&#10094;</button><button class="lb-nav lb-next" onclick="changePhoto(1)">&#10095;</button><div class="lb-img-wrap" id="lbImgWrap"><img id="lbImg" src="" alt=""></div><div class="lightbox-details"><div class="photo-cat" id="lbCat"></div><h3 id="lbTitle" style="color:#fff"></h3><p id="lbDesc"></p><p class="photo-meta" id="lbMeta"></p></div></div></div>
+
+<script>
+    var lbZoomed = false, lbDragging = false, lbMoved = false;
     var lbStartX = 0, lbStartY = 0, lbPanX = 0, lbPanY = 0;
 
     function updateLbTransform(smooth) {
@@ -564,25 +569,26 @@ var lbZoomed = false, lbDragging = false, lbMoved = false;
             lbDragging = false;
         });
 
-        var origChange = window.changePhoto;
-        if (typeof origChange === "function") {
-            window.changePhoto = function(dir) {
-                resetLbZoom();
-                origChange(dir);
-            };
-        }
-        var origClose = window.closeLightbox;
-        if (typeof origClose === "function") {
-            window.closeLightbox = function(e, force) {
-                if (lbZoomed && !force && e && e.target && e.target.id === "lbImg") return;
-                origClose(e, force);
-                var lb = document.getElementById("lightbox");
-                if (lb && !lb.classList.contains("active")) resetLbZoom();
-            };
-        }
+        window.addEventListener("load", function() {
+            var origChange = window.changePhoto;
+            if (typeof origChange === "function") {
+                window.changePhoto = function(dir) {
+                    resetLbZoom();
+                    origChange(dir);
+                };
+            }
+            var origClose = window.closeLightbox;
+            if (typeof origClose === "function") {
+                window.closeLightbox = function(e, force) {
+                    if (lbZoomed && !force && e && e.target && e.target.id === "lbImg") return;
+                    origClose(e, force);
+                    var lb = document.getElementById("lightbox");
+                    if (lb && !lb.classList.contains("active")) resetLbZoom();
+                };
+            }
+        });
     })();
-<script>
-    var currentLang = "hu", activeMain = "all", activeSub = "all", currentFiltered = [], currentLbIndex = 0;
+</script>
 
     var photos = [
        
