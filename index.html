@@ -1159,7 +1159,7 @@ if ("scrollRestoration" in history) {
 
         // 3. Összes látogató lekérése a GoatCounter TOTAL végpontjáról
         setTimeout(function() {
-            fetch("https://csillagvilag.goatcounter.com/counter/TOTAL.json")
+            fetch("https://csillagvilag.goatcounter.com/counter/TOTAL.json", { cache: "no-store" })
                 .then(function(res) { return res.ok ? res.json() : null; })
                 .then(function(data) {
                     var visEl = document.getElementById("statVisitorsCount");
