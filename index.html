@@ -1129,20 +1129,21 @@ if ("scrollRestoration" in history) {
             });
         }
 
-       // 1. Asztrofotók és a 6 alkategória megszámolása
-   if (typeof photos !== "undefined" && Array.isArray(photos)) {
-       animateValue("statPhotosCount", photos.length);
-       var uniqueCats = {};
-       photos.forEach(function(p) {
-           var catVal = p.subcat || p.subcategory || p.sub || p.type;
-           if (catVal) uniqueCats[catVal] = true;
-       });
-       var catCount = Object.keys(uniqueCats).length;
-       animateValue("statCategoriesCount", catCount > 0 ? catCount : 6);
-   }
+        // 1. Asztrofotók és a 6 alkategória megszámolása
+        if (typeof photos !== "undefined" && Array.isArray(photos)) {
+            animateValue("statPhotosCount", photos.length);
+            var uniqueCats = {};
+            photos.forEach(function(p) {
+                var catVal = p.subcat || p.subcategory || p.sub || p.type;
+                if (catVal) uniqueCats[catVal] = true;
+            });
+            var catCount = Object.keys(uniqueCats).length;
+            animateValue("statCategoriesCount", catCount > 0 ? catCount : 6);
+        } else {
+            animateValue("statCategoriesCount", 6);
         }
 
-        // 2. Videók megszámolása a #videok szekcióból (minden lehetséges kártyatípusra)
+        // 2. Videók megszámolása a #videok szekcióból
         var videoSection = document.getElementById("videok");
         if (videoSection) {
             var videoItems = videoSection.querySelectorAll(".video-card, .video-item, .lite-yt, .lite-youtube, iframe, [data-video-id], [onclick*='youtube'], [onclick*='youtu.be'], a[href*='youtube.com'], a[href*='youtu.be']");
@@ -1156,7 +1157,7 @@ if ("scrollRestoration" in history) {
             }
         }
 
-        // 3. Összes látogató lekérése a GoatCounter TOTAL végpontjáról (1,2 mp késleltetéssel, hogy az aktuális látogatás is beleszámítson)
+        // 3. Összes látogató lekérése a GoatCounter TOTAL végpontjáról
         setTimeout(function() {
             fetch("https://csillagvilag.goatcounter.com/counter/TOTAL.json")
                 .then(function(res) { return res.ok ? res.json() : null; })
