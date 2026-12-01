@@ -676,15 +676,15 @@
             div.style.backgroundImage = "url('" + p.src + "')";
             hero.prepend(div);
         });
-        var slideIdx = 0;
-        setInterval(function() {
-            var slides = document.querySelectorAll(".slide");
-            if (slides.length > 1) {
-                slides[slideIdx].classList.remove("active");
-                slideIdx = (slideIdx + 1) % slides.length;
-                slides[slideIdx].classList.add("active");
-            }
-        }, 5500);
+       var slideIdx = 0;
+     setInterval(function() {
+         var slides = document.querySelectorAll(".slide");
+         if (slides.length > 1) {
+             slides[slideIdx].classList.remove("active");
+             slideIdx = (slideIdx + 1) % slides.length;
+             slides[slideIdx].classList.add("active");
+         }
+     }, 5500);
     }
 
     var canvas = document.getElementById("starfield");
