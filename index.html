@@ -668,23 +668,31 @@
         if (e.key === "Escape") closeLightbox(e, true);
     });
 
-    var hero = document.getElementById("heroSlideshow");
-    if (hero) {
-        photos.slice(0, 5).forEach(function(p, idx) {
+   var hero = document.getElementById("heroSlideshow");
+    if (hero && typeof photos !== "undefined" && photos.length > 0) {
+        var heroPhotos = photos.slice(0, 5);
+        heroPhotos.forEach(function(p, idx) {
+            var imgPreload = new Image();
+            imgPreload.src = p.src;
+
             var div = document.createElement("div");
             div.className = "slide" + (idx === 0 ? " active" : "");
             div.style.backgroundImage = "url('" + p.src + "')";
             hero.prepend(div);
         });
-       var slideIdx = 0;
-     setInterval(function() {
-         var slides = document.querySelectorAll(".slide");
-         if (slides.length > 1) {
-             slides[slideIdx].classList.remove("active");
-             slideIdx = (slideIdx + 1) % slides.length;
-             slides[slideIdx].classList.add("active");
-         }
-     }, 5500);
+
+        var slideIdx = 0;
+        function advanceHeroSlide() {
+            var slides = hero.querySelectorAll(".slide");
+            if (slides.length > 1) {
+                slides[slideIdx].classList.remove("active");
+                slideIdx = (slideIdx + 1) % slides.length;
+                slides[slideIdx].classList.add("active");
+            }
+        }
+
+        setTimeout(advanceHeroSlide, 1200);
+        setInterval(advanceHeroSlide, 5500);
     }
 
     var canvas = document.getElementById("starfield");
