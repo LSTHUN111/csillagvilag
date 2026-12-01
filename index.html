@@ -671,6 +671,7 @@
    var hero = document.getElementById("heroSlideshow");
     if (hero && typeof photos !== "undefined" && photos.length > 0) {
         var heroPhotos = photos.slice(0, 5);
+        var overlay = hero.firstElementChild;
         heroPhotos.forEach(function(p, idx) {
             var imgPreload = new Image();
             imgPreload.src = p.src;
@@ -678,7 +679,11 @@
             var div = document.createElement("div");
             div.className = "slide" + (idx === 0 ? " active" : "");
             div.style.backgroundImage = "url('" + p.src + "')";
-            hero.prepend(div);
+            if (overlay) {
+                hero.insertBefore(div, overlay);
+            } else {
+                hero.appendChild(div);
+            }
         });
 
         var slideIdx = 0;
@@ -691,7 +696,7 @@
             }
         }
 
-        setTimeout(advanceHeroSlide, 1200);
+        setTimeout(advanceHeroSlide, 1500);
         setInterval(advanceHeroSlide, 5500);
     }
 
