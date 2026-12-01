@@ -1084,7 +1084,6 @@ if ("scrollRestoration" in history) {
 
         function getCurrentLocale() {
             var langBtn = document.getElementById("langToggle");
-            // Ha a gomb felirata "HU", akkor jelenleg angolul van az oldal
             if (langBtn && langBtn.textContent.trim().toUpperCase() === "HU") {
                 return "en-US";
             }
@@ -1116,7 +1115,6 @@ if ("scrollRestoration" in history) {
             window.requestAnimationFrame(step);
         }
 
-        // Nyelvváltáskor a számformátumok (szóköz vs. vessző) azonnali frissítése
         var langBtn = document.getElementById("langToggle");
         if (langBtn) {
             langBtn.addEventListener("click", function() {
@@ -1131,7 +1129,7 @@ if ("scrollRestoration" in history) {
             });
         }
 
-        // 1. Asztrofotók és kategóriák automatikus megszámolása
+        // 1. Asztrofotók és kategóriák megszámolása
         if (typeof photos !== "undefined" && Array.isArray(photos)) {
             animateValue("statPhotosCount", photos.length);
             var uniqueCats = {};
@@ -1144,30 +1142,44 @@ if ("scrollRestoration" in history) {
             }
         }
 
-        // 2. Videók automatikus megszámolása
-        var videoCards = document.querySelectorAll("#videok .video-card, #videok iframe, #videok .lite-youtube");
-        if (videoCards.length > 0) {
-            animateValue("statVideosCount", videoCards.length);
+        // 2. Videók megszámolása a #videok szekcióból (minden lehetséges kártyatípusra)
+        var videoSection = document.getElementById("videok");
+        if (videoSection) {
+            var videoItems = videoSection.querySelectorAll(".video-card, .video-item, .lite-yt, .lite-youtube, iframe, [data-video-id], [onclick*='youtube'], [onclick*='youtu.be'], a[href*='youtube.com'], a[href*='youtu.be']");
+            var vCount = videoItems.length;
+            if (vCount === 0) {
+                var grid = videoSection.querySelector(".cards-grid, .video-grid, .gallery-grid");
+                if (grid) vCount = grid.children.length;
+            }
+            if (vCount > 0) {
+                animateValue("statVideosCount", vCount);
+            }
         }
 
-        // 3. Látogatószám lekérése a GoatCounterből
-        fetch("https://csillagvilag.goatcounter.com/counter/" + encodeURIComponent(window.location.pathname) + ".json")
-            .then(function(res) { return res.ok ? res.json() : null; })
-            .then(function(data) {
-                var visEl = document.getElementById("statVisitorsCount");
-                if (data && data.count && visEl) {
-                    var num = parseInt(String(data.count).replace(/\D/g, ""), 10);
-                    if (!isNaN(num)) {
-                        animateValue("statVisitorsCount", num);
+        // 3. Összes látogató lekérése a GoatCounter TOTAL végpontjáról (1,2 mp késleltetéssel, hogy az aktuális látogatás is beleszámítson)
+        setTimeout(function() {
+            fetch("https://csillagvilag.goatcounter.com/counter/TOTAL.json")
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    var visEl = document.getElementById("statVisitorsCount");
+                    if (data && data.count && visEl) {
+                        var num = parseInt(String(data.count).replace(/\D/g, ""), 10);
+                        if (!isNaN(num) && num > 0) {
+                            animateValue("statVisitorsCount", num);
+                            return;
+                        }
                     }
-                }
-            })
-            .catch(function() {
-                var visEl = document.getElementById("statVisitorsCount");
-                if (visEl && visEl.textContent === "...") {
-                    visEl.textContent = formatStatNumber(1);
-                }
-            });
+                    if (visEl && visEl.textContent === "...") {
+                        animateValue("statVisitorsCount", 1);
+                    }
+                })
+                .catch(function() {
+                    var visEl = document.getElementById("statVisitorsCount");
+                    if (visEl && visEl.textContent === "...") {
+                        animateValue("statVisitorsCount", 1);
+                    }
+                });
+        }, 1200);
     })();
 </script>
 <script data-goatcounter="https://csillagvilag.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
