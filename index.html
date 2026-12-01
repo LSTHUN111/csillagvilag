@@ -246,7 +246,7 @@
         <div class="astro-stat-label" data-hu="Éjszakai videó" data-en="Night-Sky Videos">Éjszakai videó</div>
     </div>
     <div class="astro-stat-card">
-        <div class="astro-stat-num" id="statCategoriesCount">4</div>
+        <div class="astro-stat-num" id="statCategoriesCount">6</div>
         <div class="astro-stat-label" data-hu="Égitest kategória" data-en="Celestial Categories">Égitest kategória</div>
     </div>
     <div class="astro-stat-card">
@@ -1078,7 +1078,7 @@ if ("scrollRestoration" in history) {
         var statValues = {
             statPhotosCount: 0,
             statVideosCount: 0,
-            statCategoriesCount: 4,
+            statCategoriesCount: 6,
             statVisitorsCount: 1
         };
 
@@ -1129,17 +1129,17 @@ if ("scrollRestoration" in history) {
             });
         }
 
-        // 1. Asztrofotók és kategóriák megszámolása
-        if (typeof photos !== "undefined" && Array.isArray(photos)) {
-            animateValue("statPhotosCount", photos.length);
-            var uniqueCats = {};
-            photos.forEach(function(p) {
-                if (p.category) uniqueCats[p.category] = true;
-            });
-            var catCount = Object.keys(uniqueCats).length;
-            if (catCount > 0) {
-                animateValue("statCategoriesCount", catCount);
-            }
+       // 1. Asztrofotók és a 6 alkategória megszámolása
+   if (typeof photos !== "undefined" && Array.isArray(photos)) {
+       animateValue("statPhotosCount", photos.length);
+       var uniqueCats = {};
+       photos.forEach(function(p) {
+           var catVal = p.subcat || p.subcategory || p.sub || p.type;
+           if (catVal) uniqueCats[catVal] = true;
+       });
+       var catCount = Object.keys(uniqueCats).length;
+       animateValue("statCategoriesCount", catCount > 0 ? catCount : 6);
+   }
         }
 
         // 2. Videók megszámolása a #videok szekcióból (minden lehetséges kártyatípusra)
