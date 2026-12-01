@@ -174,7 +174,86 @@
         <a href="#galeria" class="cta-btn" data-hu="Galéria felfedezése" data-en="Explore Gallery">Galéria felfedezése</a>
     </div>
 </div>
+<style>
+    .astro-stats-bar {
+        max-width: 1100px;
+        margin: 0 auto 2.5rem auto;
+        padding: 0 1.2rem;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+        box-sizing: border-box;
+    }
+    .astro-stat-card {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 14px;
+        padding: 16px 12px;
+        text-align: center;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+        transition: transform 0.25s ease, border-color 0.25s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+    .astro-stat-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(56, 189, 248, 0.85);
+    }
+    .astro-stat-num {
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: #38bdf8;
+        line-height: 1.2;
+        margin-bottom: 5px;
+        text-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+        font-variant-numeric: tabular-nums;
+    }
+    .astro-stat-label {
+        font-size: 0.85rem;
+        color: #cbd5e1;
+        letter-spacing: 0.3px;
+        line-height: 1.3;
+    }
+    @media (max-width: 768px) {
+        .astro-stats-bar {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 0 0.9rem;
+            margin-bottom: 1.8rem;
+        }
+        .astro-stat-card {
+            padding: 13px 8px;
+            border-radius: 12px;
+        }
+        .astro-stat-num {
+            font-size: 1.45rem;
+        }
+        .astro-stat-label {
+            font-size: 0.78rem;
+        }
+    }
+</style>
 
+<div class="astro-stats-bar" id="astroStatsBar" data-hu-label="Oldal statisztikák" data-en-label="Site Statistics" aria-label="Oldal statisztikák">
+    <div class="astro-stat-card">
+        <div class="astro-stat-num" id="statPhotosCount">0</div>
+        <div class="astro-stat-label" data-hu="Asztrofotó a galériában" data-en="Astrophotographs">Asztrofotó a galériában</div>
+    </div>
+    <div class="astro-stat-card">
+        <div class="astro-stat-num" id="statVideosCount">0</div>
+        <div class="astro-stat-label" data-hu="Éjszakai videó" data-en="Night-Sky Videos">Éjszakai videó</div>
+    </div>
+    <div class="astro-stat-card">
+        <div class="astro-stat-num" id="statCategoriesCount">4</div>
+        <div class="astro-stat-label" data-hu="Égitest kategória" data-en="Celestial Categories">Égitest kategória</div>
+    </div>
+    <div class="astro-stat-card">
+        <div class="astro-stat-num" id="statVisitorsCount">...</div>
+        <div class="astro-stat-label" data-hu="Oldallátogató" data-en="Site Visitors">Oldallátogató</div>
+    </div>
+</div>
 <section id="galeria">
     <h2 data-hu="Asztrofotó Galéria" data-en="Astrophotography Gallery">Asztrofotó Galéria</h2>
     <div class="controls-bar">
@@ -995,6 +1074,102 @@ if ("scrollRestoration" in history) {
         });
     })();
 
+(function initAstroStats() {
+        var statValues = {
+            statPhotosCount: 0,
+            statVideosCount: 0,
+            statCategoriesCount: 4,
+            statVisitorsCount: 1
+        };
+
+        function getCurrentLocale() {
+            var langBtn = document.getElementById("langToggle");
+            // Ha a gomb felirata "HU", akkor jelenleg angolul van az oldal
+            if (langBtn && langBtn.textContent.trim().toUpperCase() === "HU") {
+                return "en-US";
+            }
+            return "hu-HU";
+        }
+
+        function formatStatNumber(num) {
+            return Number(num).toLocaleString(getCurrentLocale());
+        }
+
+        function animateValue(elId, target) {
+            var el = document.getElementById(elId);
+            if (!el || isNaN(target)) return;
+            statValues[elId] = target;
+            var duration = 850;
+            var startTime = null;
+
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                var progress = Math.min((timestamp - startTime) / duration, 1);
+                var current = Math.floor(progress * target);
+                el.textContent = formatStatNumber(current);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    el.textContent = formatStatNumber(target);
+                }
+            }
+            window.requestAnimationFrame(step);
+        }
+
+        // Nyelvváltáskor a számformátumok (szóköz vs. vessző) azonnali frissítése
+        var langBtn = document.getElementById("langToggle");
+        if (langBtn) {
+            langBtn.addEventListener("click", function() {
+                setTimeout(function() {
+                    Object.keys(statValues).forEach(function(id) {
+                        var el = document.getElementById(id);
+                        if (el && el.textContent !== "...") {
+                            el.textContent = formatStatNumber(statValues[id]);
+                        }
+                    });
+                }, 50);
+            });
+        }
+
+        // 1. Asztrofotók és kategóriák automatikus megszámolása
+        if (typeof photos !== "undefined" && Array.isArray(photos)) {
+            animateValue("statPhotosCount", photos.length);
+            var uniqueCats = {};
+            photos.forEach(function(p) {
+                if (p.category) uniqueCats[p.category] = true;
+            });
+            var catCount = Object.keys(uniqueCats).length;
+            if (catCount > 0) {
+                animateValue("statCategoriesCount", catCount);
+            }
+        }
+
+        // 2. Videók automatikus megszámolása
+        var videoCards = document.querySelectorAll("#videok .video-card, #videok iframe, #videok .lite-youtube");
+        if (videoCards.length > 0) {
+            animateValue("statVideosCount", videoCards.length);
+        }
+
+        // 3. Látogatószám lekérése a GoatCounterből
+        fetch("https://csillagvilag.goatcounter.com/counter/" + encodeURIComponent(window.location.pathname) + ".json")
+            .then(function(res) { return res.ok ? res.json() : null; })
+            .then(function(data) {
+                var visEl = document.getElementById("statVisitorsCount");
+                if (data && data.count && visEl) {
+                    var num = parseInt(String(data.count).replace(/\D/g, ""), 10);
+                    if (!isNaN(num)) {
+                        animateValue("statVisitorsCount", num);
+                    }
+                }
+            })
+            .catch(function() {
+                var visEl = document.getElementById("statVisitorsCount");
+                if (visEl && visEl.textContent === "...") {
+                    visEl.textContent = formatStatNumber(1);
+                }
+            });
+    })();
 </script>
+<script data-goatcounter="https://csillagvilag.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
