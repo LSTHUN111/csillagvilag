@@ -158,7 +158,7 @@
 </head>
 <body>
 <canvas id="starfield"></canvas>
-<audio id="bgMusic" src="kepek/urhang.mp3" loop></audio>
+<audio id="bgMusic" src="kepek/urhang.mp3?v=2" loop></audio>
 
 <header>
     <div class="nav-container">
@@ -684,9 +684,33 @@
         var audio = document.getElementById("bgMusic"), btn = document.getElementById("soundToggle");
         if (!audio || !btn) return;
         audio.volume = 0.25;
-        if (audio.paused) { audio.play(); btn.setAttribute("data-hu", "Hang: BE"); btn.setAttribute("data-en", "Sound: ON"); }
-        else { audio.pause(); btn.setAttribute("data-hu", "Hang: KI"); btn.setAttribute("data-en", "Sound: OFF"); }
-        btn.textContent = btn.getAttribute("data-" + currentLang);
+
+        function setBtnState(isPlaying) {
+            btn.setAttribute("data-hu", isPlaying ? "Hang: BE" : "Hang: KI");
+            btn.setAttribute("data-en", isPlaying ? "Sound: ON" : "Sound: OFF");
+            btn.textContent = btn.getAttribute("data-" + currentLang);
+        }
+
+        if (!audio.paused && !audio.ended && audio.currentTime > 0) {
+            audio.pause();
+            setBtnState(false);
+        } else {
+            if (audio.readyState === 0 || audio.error) {
+                audio.load();
+            }
+            var playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(function() {
+                    setBtnState(true);
+                }).catch(function(err) {
+                    console.warn("Safari hang lejátszási hiba:", err);
+                    setBtnState(false);
+                    alert("A Safari blokkolta a hang lejátszását. Kattints a címsorban a hangszóró ikonra, vagy engedélyezd az automatikus lejátszást a Safari beállításaiban!");
+                });
+            } else {
+                setBtnState(!audio.paused);
+            }
+        }
     }
 
     function toggleLanguage() {
