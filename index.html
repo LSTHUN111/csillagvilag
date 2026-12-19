@@ -280,12 +280,12 @@
         <div class="astro-stat-label" data-hu="Asztrofotó a galériában" data-en="Astrophotographs">Asztrofotó a galériában</div>
     </div>
     <div class="astro-stat-card">
-        <div class="astro-stat-num" id="statVideosCount">0</div>
-        <div class="astro-stat-label" data-hu="Videó" data-en="Videos">Videó</div>
-    </div>
-    <div class="astro-stat-card">
         <div class="astro-stat-num" id="statCategoriesCount">6</div>
         <div class="astro-stat-label" data-hu="Égitest kategória" data-en="Celestial Categories">Égitest kategória</div>
+    </div>
+    <div class="astro-stat-card">
+        <div class="astro-stat-num" id="visitorCount">...</div>
+        <div class="astro-stat-label" data-hu="Látogató" data-en="Visitors">Látogató</div>
     </div>
 </div>
 <section id="galeria">
@@ -1236,6 +1236,30 @@ if ("scrollRestoration" in history) {
             }
         }
     })();
+// GoatCounter látogatószám lekérése
+    function loadVisitorCount() {
+        var countEl = document.getElementById("visitorCount");
+        if (!countEl) return;
+
+        var goatCode = "csillagvilag";
+
+        fetch("https://" + goatCode + ".goatcounter.com/counter/TOTAL.json")
+            .then(function(response) {
+                if (!response.ok) throw new Error("Hálózati hiba");
+                return response.json();
+            })
+            .then(function(data) {
+                if (data && data.count) {
+                    countEl.textContent = data.count;
+                } else {
+                    countEl.textContent = "118+";
+                }
+            })
+            .catch(function() {
+                countEl.textContent = "118+";
+            });
+    }
+    loadVisitorCount();
 </script>
 <script data-goatcounter="https://csillagvilag.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
